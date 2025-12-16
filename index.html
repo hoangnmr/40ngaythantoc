@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIMC Bứt Phá - Báo Tường Tân Thuận</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap');
+
+        :root {
+            --vimc-blue: #0054a6;
+            --vimc-orange: #f37021;
+            --vimc-blue-dark: #003366;
+            --paper-color: #fdfbf7;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--vimc-blue-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND VIMC SHIP --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            /* Ảnh nền con tàu minh họa */
+            background-image: url('https://images.unsplash.com/photo-1547401186-b4acba56ca49?q=80&w=2070&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Lớp phủ màu xanh để làm nổi bật báo tường */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 84, 166, 0.8), rgba(0, 51, 102, 0.9));
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            position: relative;
+            z-index: 10;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-top: 10px;
+            color: var(--vimc-orange);
+            font-weight: 700;
+            background: rgba(255,255,255,0.1);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 50px;
+            border: 2px solid var(--vimc-orange);
+        }
+
+        .countdown {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        /* --- WALL CONTAINER (LAYOUT FREE-STYLE) --- */
+        .wall-board {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto 100px auto;
+            position: relative;
+            /* Dùng flex wrap để mô phỏng sự lộn xộn có kiểm soát */
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            padding: 20px;
+        }
+
+        /* --- FLYER / THUMBNAIL STYLES --- */
+        .flyer {
+            background-color: var(--paper-color);
+            padding: 15px;
+            position: relative;
+            box-shadow: 5px 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+            /* Hiệu ứng giấy hơi nhăn nhẹ */
+            background-image: linear-gradient(to bottom right, rgba(0,0,0,0.02) 0%, transparent 100%);
+        }
+
+        .flyer:hover {
+            transform: scale(1.1) rotate(0deg) !important; /* Reset xoay khi hover */
+            z-index: 100 !important;
+            box-shadow: 15px 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* Kích thước & Định dạng */
+        .flyer.landscape { width: 320px; }
+        .flyer.portrait { width: 220px; }
+        .flyer.large { width: 400px; font-size: 1.1em; } /* Bài nổi bật */
+
+        .flyer img.thumb {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            display: block;
+            margin-bottom: 10px;
+            filter: sepia(20%); /* Màu hơi hoài cổ chút */
+        }
+        
+        .flyer h3 {
+            margin: 0 0 8px 0;
+            color: var(--vimc-blue);
+            font-size: 1.1rem;
+            line-height: 1.3;
+        }
+
+        .flyer p {
+            font-size: 0.85rem;
+            color: #555;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .flyer .meta {
+            margin-top: 10px;
+            font-size: 0.7rem;
+            color: #999;
+            text-transform: uppercase;
+            border-top: 1px dashed #ccc;
+            padding-top: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- CÁC KIỂU ĐÍNH (FASTENERS) --- */
+        
+        /* 1. Băng dính (Tape) */
+        .tape {
+            position: absolute;
+            background-color: rgba(243, 112, 33, 0.7); /* Màu cam VIMC trong suốt */
+            width: 100px;
+            height: 30px;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 2px dashed rgba(255,255,255,0.3);
+            border-right: 2px dashed rgba(255,255,255,0.3);
+        }
+
+        /* 2. Ghim (Pin) */
+        .pin {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff4d4d, #990000);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+            z-index: 2;
+        }
+        .pin::after { /* Bóng của ghim */
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.3);
+            transform: translate(3px, 3px);
+            z-index: -1;
+        }
+
+        /* 3. Kẹp giấy (Clip) - Giả lập bằng CSS */
+        .clip {
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            width: 15px;
+            height: 40px;
+            border: 3px solid #555;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            background: transparent;
+            z-index: 2;
+        }
+
+        /* --- STICKERS TRANG TRÍ --- */
+        .sticker {
+            position: absolute;
+            z-index: 50;
+            pointer-events: none; /* Không chặn click vào bài */
+        }
+        
+        .sticker-new {
+            background: red;
+            color: white;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            transform: rotate(-15deg);
+            top: 5px;
+            right: -5px;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .sticker-hot {
+            bottom: -10px;
+            right: -10px;
+            width: 50px;
+            height: 50px;
+            background: var(--vimc-orange);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            transform: rotate(15deg);
+            border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* --- MODAL (POPUP) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 5px;
+            position: relative;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from {top: -100px; opacity: 0;}
+            to {top: 0; opacity: 1;}
+        }
+
+        .close {
+            color: white;
+            position: absolute;
+            top: -30px;
+            right: 0;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 40px;
+            min-height: 300px;
+        }
+
+        .modal-header-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 5px 5px 0 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .wall-board { gap: 20px; }
+            .flyer.landscape, .flyer.portrait, .flyer.large { width: 100%; max-width: 300px; }
+            h1 { font-size: 2rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-container">
+        <div class="overlay"></div>
+    </div>
+
+    <header>
+        <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; color: var(--vimc-blue); font-weight: bold; box-shadow: 0 0 20px var(--vimc-orange);">LOGO</div>
+        <h1>Chiến dịch VIMC Bứt Phá</h1>
+        <h2>40 NGÀY THẦN TỐC - CẢNG TÂN THUẬN</h2>
+        <div class="countdown">⏳ Còn 39 ngày 12 giờ để về đích!</div>
+    </header>
+
+    <!-- KHOẢNG TƯỜNG TREO BÁO -->
+    <div class="wall-board" id="wallBoard">
+        <!-- Các bài viết sẽ được JS sinh ra tại đây -->
+    </div>
+
+    <!-- MODAL ĐỌC BÀI -->
+    <div id="articleModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <img src="" id="modalImg" class="modal-header-img">
+            <div class="modal-body">
+                <h2 style="color: var(--vimc-blue); margin-top:0;" id="modalTitle">Tiêu đề bài viết</h2>
+                <div style="color: #666; font-style: italic; margin-bottom: 20px;" id="modalMeta">Ngày đăng: 15/12/2025 | Tác giả: Team Truyền thông</div>
+                <div id="modalContent" style="line-height: 1.6; color: #333;">
+                    Nội dung chi tiết sẽ load ở đây...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu giả lập 10 bài viết (Data Mockup)
+        const articles = [
+            {
+                title: "Lễ ra quân: Khí thế hừng hực tại Cầu cảng số 1",
+                desc: "Sáng nay, toàn thể anh em khối khai thác đã có mặt từ 5h sáng để đón tàu VIMC Diamond, khởi động chiến dịch...",
+                image: "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=1470&auto=format&fit=crop",
+                type: "landscape", // Kiểu nằm ngang
+                size: "large",     // Cỡ to (bài hot)
+                fastener: "tape"   // Dán băng dính
+            },
+            {
+                title: "Gương sáng: Anh Ba 'bốc xếp' và sáng kiến rút ngắn 2h làm hàng",
+                desc: "Với kinh nghiệm 15 năm, anh Ba đã đề xuất thay đổi quy trình nâng hạ, giúp tổ bốc xếp vượt chỉ tiêu ngay ngày đầu.",
+                image: "https://images.unsplash.com/photo-1581094794329-cd28b6d7a820?q=80&w=1470&auto=format&fit=crop",
+                type: "portrait",
+                size: "normal",
+                fastener: "pin"    // Ghim
+            },
+            {
+                title: "Khối văn phòng hưởng ứng: 'Mỗi văn bản nhanh là một đơn hàng thông suốt'",
+                desc: "Không chỉ khối khai thác, các chị em văn phòng cũng cam kết tăng tốc xử lý chứng từ trong 40 ngày này.",
+                image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=1632&auto=format&fit=crop",
+                type: "landscape",
+                size: "normal",
+                fastener: "clip"   // Kẹp giấy
+            },
+            {
+                title: "Góc ảnh đẹp: Bình minh trên cảng Tân Thuận",
+                desc: "Bộ sưu tập những khoảnh khắc đẹp nhất của những con người thầm lặng đón ánh mặt trời đầu tiên cùng những chuyến tàu.",
+                image: "https://images.unsplash.com/photo-1494412651409-ae5fa98f1a3e?q=80&w=1461&auto=format&fit=crop",
+                type: "portrait",
+                size: "normal",
+                fastener: "tape"
+            },
+            {
+                title: "Tổng kết Tuần 1: Chúng ta đã đạt 120% KPI!",
+                desc: "Tin vui từ phòng Kế hoạch kinh doanh, sản lượng hàng hóa thông qua cảng tuần qua đã phá kỷ lục tháng trước.",
+                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1470&auto=format&fit=crop",
+                type: "landscape",
+                size: "large",
+                fastener: "pin",
+                sticker: "hot"
+            },
+            {
+                title: "Thư cảm ơn từ Khách hàng ABC Logistics",
+                desc: "Đối tác đánh giá cao sự chuyên nghiệp và tốc độ giải phóng tàu nhanh chóng của VIMC Tân Thuận.",
+                image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1469&auto=format&fit=crop",
+                type: "portrait",
+                size: "small",
+                fastener: "tape"
+            },
+            {
+                title: "An toàn lao động: Tuyệt đối không chủ quan khi tăng tốc",
+                desc: "Lưu ý quan trọng từ Ban an toàn: Nhanh nhưng phải An toàn. Nhắc nhở anh em tuân thủ quy định bảo hộ.",
+                image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=1469&auto=format&fit=crop",
+                type: "landscape",
+                size: "normal",
+                fastener: "clip"
+            },
+            {
+                title: "Bữa ăn ca ấm áp tình đồng nghiệp",
+                desc: "Công đoàn tăng cường chất lượng bữa ăn ca để đảm bảo sức khỏe cho anh em chiến đấu xuyên đêm.",
+                image: "https://images.unsplash.com/photo-1577308856961-8e9ec50d0c6b?q=80&w=1469&auto=format&fit=crop",
+                type: "portrait",
+                size: "small",
+                fastener: "pin"
+            },
+            {
+                title: "Thanh niên xung kích: Màu áo xanh trên mọi mặt trận",
+                desc: "Đội thanh niên ra quân dọn dẹp vệ sinh cảng và hỗ trợ phân luồng xe container ra vào cảng.",
+                image: "https://images.unsplash.com/photo-1529070538774-1843cb3265df?q=80&w=1470&auto=format&fit=crop",
+                type: "landscape",
+                size: "normal",
+                fastener: "tape"
+            },
+            {
+                title: "Thông báo: Cuộc thi ảnh 'Nét đẹp lao động VIMC'",
+                desc: "Phát động cuộc thi ảnh nội bộ. Giải nhất lên tới 5 triệu đồng. Mời anh chị em gửi bài tham dự.",
+                image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1638&auto=format&fit=crop",
+                type: "portrait",
+                size: "large",
+                fastener: "pin",
+                sticker: "new"
+            }
+        ];
+
+        // Hàm random số trong khoảng (dùng để xoay nghiêng)
+        function randomIntFromInterval(min, max) { 
+            return Math.floor(Math.random() * (max - min + 1) + min)
+        }
+
+        const wallBoard = document.getElementById('wallBoard');
+
+        // Render bài viết
+        articles.forEach((art, index) => {
+            // Random góc xoay từ -4 đến 4 độ để tạo cảm giác tự nhiên
+            const rotateDeg = randomIntFromInterval(-4, 4);
+            
+            // Random vị trí dịch chuyển nhẹ (margin) để phá vỡ lưới (Grid)
+            const marginTop = randomIntFromInterval(0, 40);
+            const marginLeft = randomIntFromInterval(-10, 10);
+
+            // Tạo thẻ Flyer
+            const flyer = document.createElement('div');
+            flyer.className = `flyer ${art.type} ${art.size}`;
+            flyer.style.transform = `rotate(${rotateDeg}deg)`;
+            flyer.style.marginTop = `${marginTop}px`;
+            flyer.style.marginLeft = `${marginLeft}px`;
+            
+            // Xử lý cái đính (Ghim/Băng dính)
+            let fastenerHTML = '';
+            if (art.fastener === 'tape') {
+                // Random màu băng dính (Cam hoặc trắng mờ)
+                const isOrange = Math.random() > 0.5;
+                const tapeColor = isOrange ? 'rgba(243, 112, 33, 0.7)' : 'rgba(255, 255, 255, 0.6)';
+                fastenerHTML = `<div class="tape" style="background-color: ${tapeColor}"></div>`;
+            } else if (art.fastener === 'pin') {
+                fastenerHTML = `<div class="pin"></div>`;
+            } else {
+                fastenerHTML = `<div class="clip"></div>`;
+            }
+
+            // Xử lý Sticker (nếu có)
+            let stickerHTML = '';
+            if (art.sticker === 'hot') {
+                stickerHTML = `<div class="sticker sticker-hot">HOT</div>`;
+            } else if (art.sticker === 'new') {
+                stickerHTML = `<div class="sticker sticker-new">MỚI</div>`;
+            }
+
+            flyer.innerHTML = `
+                ${fastenerHTML}
+                ${stickerHTML}
+                <img src="${art.image}" class="thumb" alt="Thumbnail">
+                <h3>${art.title}</h3>
+                <p>${art.desc}</p>
+                <div class="meta">
+                    <span>Team DNTV</span>
+                    <span style="color: var(--vimc-orange)">Xem thêm ></span>
+                </div>
+            `;
+
+            // Gán sự kiện click
+            flyer.onclick = () => openModal(art);
+
+            wallBoard.appendChild(flyer);
+        });
+
+        // --- XỬ LÝ MODAL ---
+        const modal = document.getElementById("articleModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalImg = document.getElementById("modalImg");
+        const modalContent = document.getElementById("modalContent");
+
+        function openModal(article) {
+            modal.style.display = "block";
+            modalTitle.innerText = article.title;
+            modalImg.src = article.image;
+            // Giả lập nội dung chi tiết
+            modalContent.innerHTML = `
+                <p><strong>${article.desc}</strong></p>
+                <p>Đây là nội dung chi tiết của bài viết dưới dạng HTML tĩnh. Trong thực tế, anh có thể dùng iframe để load file <code>${article.title}.html</code> vào vị trí này.</p>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                <p style="text-align:right; color: #0054a6; font-weight:bold;">VIMC - Vươn ra biển lớn</p>
+            `;
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        // Đóng modal khi click ra ngoài
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

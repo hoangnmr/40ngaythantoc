@@ -1,0 +1,86 @@
+---
+// Deadline: 31/12/2025 23:59:00 Vietnam time
+const deadline = new Date('2025-12-31T23:59:00+07:00').getTime();
+---
+
+<div 
+  id="countdown-widget"
+  class="fixed top-4 right-4 z-50 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-xl animate-float"
+>
+  <div class="text-center">
+    <div class="text-xs text-white/70 uppercase tracking-wider mb-2 flex items-center gap-1 justify-center">
+      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+      </svg>
+      Còn lại
+    </div>
+    
+    <div class="flex items-center gap-2 text-white">
+      <!-- Days -->
+      <div class="text-center">
+        <div id="countdown-days" class="text-2xl md:text-3xl font-black text-vimc-orange tabular-nums">00</div>
+        <div class="text-[10px] uppercase text-white/60">ngày</div>
+      </div>
+      
+      <span class="text-vimc-orange text-xl font-bold">:</span>
+      
+      <!-- Hours -->
+      <div class="text-center">
+        <div id="countdown-hours" class="text-2xl md:text-3xl font-black text-vimc-orange tabular-nums">00</div>
+        <div class="text-[10px] uppercase text-white/60">giờ</div>
+      </div>
+      
+      <span class="text-vimc-orange text-xl font-bold">:</span>
+      
+      <!-- Minutes -->
+      <div class="text-center">
+        <div id="countdown-minutes" class="text-2xl md:text-3xl font-black text-vimc-orange tabular-nums">00</div>
+        <div class="text-[10px] uppercase text-white/60">phút</div>
+      </div>
+      
+      <span class="text-vimc-orange text-xl font-bold hidden md:block">:</span>
+      
+      <!-- Seconds -->
+      <div class="text-center hidden md:block">
+        <div id="countdown-seconds" class="text-2xl md:text-3xl font-black text-vimc-orange tabular-nums">00</div>
+        <div class="text-[10px] uppercase text-white/60">giây</div>
+      </div>
+    </div>
+    
+    <div class="text-[10px] text-white/50 mt-2">
+      Deadline: 31/12/2025
+    </div>
+  </div>
+  
+  <!-- Pulse ring effect -->
+  <div class="absolute -inset-1 rounded-2xl bg-vimc-orange/20 animate-ping opacity-20 pointer-events-none"></div>
+</div>
+
+<script is:inline define:vars={{ deadline }}>
+  function updateCountdown() {
+    const now = new Date().getTime();
+    const distance = deadline - now;
+    
+    if (distance < 0) {
+      document.getElementById('countdown-days').textContent = '00';
+      document.getElementById('countdown-hours').textContent = '00';
+      document.getElementById('countdown-minutes').textContent = '00';
+      document.getElementById('countdown-seconds').textContent = '00';
+      return;
+    }
+    
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    
+    document.getElementById('countdown-days').textContent = days.toString().padStart(2, '0');
+    document.getElementById('countdown-hours').textContent = hours.toString().padStart(2, '0');
+    document.getElementById('countdown-minutes').textContent = minutes.toString().padStart(2, '0');
+    document.getElementById('countdown-seconds').textContent = seconds.toString().padStart(2, '0');
+  }
+  
+  // Update immediately and then every second
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>

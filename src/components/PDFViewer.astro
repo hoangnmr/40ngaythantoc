@@ -1,0 +1,105 @@
+---
+interface Props {
+  pdfUrl: string;
+  title: string;
+}
+
+const { pdfUrl, title } = Astro.props;
+---
+
+<div class="pdf-viewer-container relative w-full" id="pdf-viewer-container">
+  <!-- Toolbar -->
+  <div class="flex items-center justify-between bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-t-lg">
+    <span class="text-sm text-gray-600 dark:text-gray-300 truncate max-w-xs">{title}</span>
+    
+    <div class="flex items-center gap-2">
+      <!-- Fullscreen toggle -->
+      <button 
+        id="fullscreen-btn"
+        class="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+        title="Toàn màn hình"
+      >
+        <svg id="fullscreen-icon" class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        <svg id="exit-fullscreen-icon" class="w-5 h-5 text-gray-600 dark:text-gray-300 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <!-- PDF Container -->
+  <div class="pdf-container bg-white dark:bg-gray-900 rounded-b-lg overflow-hidden">
+    <iframe 
+      id="pdf-iframe"
+      src={`${pdfUrl}#toolbar=1&navpanes=0&view=FitH`}
+      class="w-full h-full border-0"
+      title={title}
+    ></iframe>
+  </div>
+  
+  <!-- Loading overlay -->
+  <div id="pdf-loading" class="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-900/80 rounded-lg">
+    <div class="text-center">
+      <div class="loading-spinner w-12 h-12 mx-auto mb-3"></div>
+      <p class="text-gray-600 dark:text-gray-400 text-sm">Đang tải PDF...</p>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('pdf-viewer-container');
+    const iframe = document.getElementById('pdf-iframe');
+    const loading = document.getElementById('pdf-loading');
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
+    const fullscreenIcon = document.getElementById('fullscreen-icon');
+    const exitFullscreenIcon = document.getElementById('exit-fullscreen-icon');
+    
+    // Hide loading when iframe loads
+    iframe.addEventListener('load', () => {
+      loading.classList.add('hidden');
+    });
+    
+    // Fullscreen toggle
+    let isFullscreen = false;
+    
+    fullscreenBtn.addEventListener('click', () => {
+      if (!isFullscreen) {
+        // Enter fullscreen
+        container.classList.add('fullscreen-mode');
+        fullscreenIcon.classList.add('hidden');
+        exitFullscreenIcon.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        isFullscreen = true;
+      } else {
+        // Exit fullscreen
+        container.classList.remove('fullscreen-mode');
+        fullscreenIcon.classList.remove('hidden');
+        exitFullscreenIcon.classList.add('hidden');
+        document.body.style.overflow = '';
+        isFullscreen = false;
+      }
+    });
+    
+    // Exit fullscreen on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        fullscreenBtn.click();
+      }
+    });
+  });
+</script>
+
+<style>
+  .pdf-container {
+    height: calc(100vh - 200px);
+    min-height: 500px;
+  }
+  
+  .fullscreen-mode .pdf-container {
+    height: calc(100vh - 50px) !important;
+    border-radius: 0 !important;
+  }
+</style>

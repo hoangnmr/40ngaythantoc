@@ -1,0 +1,329 @@
+/* Article Styles - Lễ Ra Quân */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    line-height: 1.8;
+    color: #333;
+    background: #fafafa;
+}
+
+.article-content {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    box-shadow: 0 0 40px rgba(0,0,0,0.1);
+}
+
+/* Hero Section */
+.hero-section {
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+}
+
+.hero-section img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.badge {
+    background: #f37021;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Content Body */
+.content-body {
+    padding: 40px;
+}
+
+.intro {
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #f37021;
+}
+
+.lead {
+    font-size: 1.25rem;
+    color: #555;
+    line-height: 1.9;
+}
+
+h2 {
+    color: #0054a6;
+    font-size: 1.5rem;
+    margin: 40px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+p {
+    margin-bottom: 20px;
+    text-align: justify;
+}
+
+/* Image Gallery */
+.image-gallery {
+    margin: 30px 0;
+}
+
+.image-gallery.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.image-gallery figure {
+    margin: 0;
+}
+
+.image-gallery img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.image-gallery figcaption {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 10px;
+    font-style: italic;
+}
+
+/* Blockquote */
+blockquote {
+    background: linear-gradient(135deg, #0054a6 0%, #003366 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin: 30px 0;
+    font-size: 1.1rem;
+    font-style: italic;
+    position: relative;
+}
+
+blockquote::before {
+    content: '"';
+    font-size: 60px;
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    color: rgba(255,255,255,0.3);
+    font-family: Georgia, serif;
+}
+
+blockquote cite {
+    display: block;
+    margin-top: 15px;
+    font-size: 0.9rem;
+    color: #f37021;
+    font-style: normal;
+}
+
+/* Objectives List */
+.objectives {
+    list-style: none;
+    margin: 30px 0;
+}
+
+.objectives li {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.objectives li:hover {
+    transform: translateX(10px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.obj-number {
+    background: #f37021;
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.objectives li div strong {
+    color: #0054a6;
+    font-size: 1.1rem;
+}
+
+.objectives li div p {
+    margin: 5px 0 0;
+    color: #666;
+}
+
+/* Commitment Cards */
+.commitment-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.card {
+    background: white;
+    border: 2px solid #eee;
+    border-radius: 10px;
+    padding: 25px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.card:hover {
+    border-color: #f37021;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(243, 112, 33, 0.2);
+}
+
+.card h3 {
+    color: #0054a6;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.card p {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 0;
+    font-style: italic;
+}
+
+/* Conclusion */
+.conclusion {
+    background: #f0f7ff;
+    padding: 30px;
+    border-radius: 10px;
+    margin-top: 40px;
+    border-left: 5px solid #0054a6;
+}
+
+.conclusion .highlight {
+    text-align: center;
+    font-size: 1.3rem;
+    color: #f37021;
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+/* Article Footer */
+.article-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 40px;
+    background: #f8f9fa;
+    border-top: 1px solid #eee;
+}
+
+.author-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.author-info strong {
+    display: block;
+    color: #0054a6;
+}
+
+.author-info span {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.share-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.share-buttons span {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.share-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: #eee;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+}
+
+.share-btn:hover {
+    background: #f37021;
+    transform: scale(1.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .content-body {
+        padding: 20px;
+    }
+    
+    .commitment-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .image-gallery.grid-2 {
+        grid-template-columns: 1fr;
+    }
+    
+    .hero-section {
+        height: 250px;
+    }
+    
+    blockquote {
+        padding: 20px;
+    }
+    
+    .article-footer {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+}

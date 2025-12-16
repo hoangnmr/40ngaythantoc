@@ -1,0 +1,770 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Countdown from '../components/Countdown.astro';
+import Flyer from '../components/Flyer.astro';
+import { articles, getEnabledArticles } from '../data/articles';
+
+// Only show enabled articles
+const enabledArticles = getEnabledArticles();
+---
+
+<BaseLayout title="VIMC Bứt Phá - Báo Tường Tân Thuận">
+  <!-- Countdown Widget -->
+  <Countdown />
+  
+  <!-- Header -->
+  <header class="text-center py-4 md:py-6 px-4">
+    <!-- Logo -->
+    <div class="w-16 h-16 md:w-20 md:h-20 rounded-full mx-auto mb-2 overflow-hidden shadow-lg shadow-vimc-orange/30 animate-pulse-glow">
+      <img src="/logo40days.jpg" alt="VIMC 40 Ngày Thần Tốc" class="w-full h-full object-cover" />
+    </div>
+    
+    <h1 class="text-2xl md:text-4xl font-black uppercase tracking-wide text-white drop-shadow-lg">
+      Chiến dịch VIMC Bứt Phá
+    </h1>
+    
+    <h2 class="inline-block mt-2 px-5 py-1.5 text-base md:text-xl font-bold text-vimc-orange bg-white/10 backdrop-blur-sm rounded-full border-2 border-vimc-orange">
+      40 NGÀY THẦN TỐC - CẢNG TÂN THUẬN
+    </h2>
+    
+    <p class="mt-2 text-white/70 text-xs md:text-sm">
+      🚢 Cùng nhau về đích - Vượt mọi thử thách
+    </p>
+  </header>
+  
+  <!-- Wall Board -->
+  <main class="w-[95%] max-w-7xl mx-auto pb-24">
+    <div 
+      id="wall-board" 
+      class="flex flex-wrap justify-center items-start gap-6 md:gap-10 px-4"
+    >
+      {enabledArticles.map((article, index) => (
+        <Flyer article={article} index={index} />
+      ))}
+    </div>
+  </main>
+  
+  <!-- Footer -->
+  <footer class="text-center py-8 text-white/50 text-sm">
+    <p>© 2025 VIMC Tân Thuận - Báo tường nội bộ</p>
+    <p class="mt-1 text-vimc-orange">Vươn ra biển lớn 🌊</p>
+  </footer>
+
+  <!-- Article Panel Overlay -->
+  <div id="article-panel" class="article-panel">
+    <div class="article-panel-backdrop" id="panel-backdrop"></div>
+    <div class="article-panel-content" id="panel-content">
+      <!-- Close button -->
+      <button id="panel-close" class="article-panel-close" aria-label="Đóng">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+      
+      <!-- Header -->
+      <div class="article-panel-header" id="panel-header">
+        <img id="panel-image" src="" alt="" class="article-panel-image" />
+        <div class="article-panel-header-overlay">
+          <span id="panel-category" class="article-panel-category"></span>
+          <h2 id="panel-title" class="article-panel-title"></h2>
+          <div class="article-panel-meta">
+            <span id="panel-author"></span>
+            <span>•</span>
+            <span id="panel-date"></span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Body (iframe for content) -->
+      <div class="article-panel-body">
+        <iframe id="panel-iframe" class="article-panel-iframe" src="" title="Article content"></iframe>
+        <div id="panel-loading" class="article-panel-loading">
+          <div class="loading-spinner w-10 h-10"></div>
+          <p>Đang tải nội dung...</p>
+        </div>
+      </div>
+      
+      <!-- Fullscreen button -->
+      <button id="panel-fullscreen" class="article-panel-fullscreen" title="Toàn màn hình">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Initialize Flyers with random positions and curled effect -->
+  <script>
+    // Fisher-Yates shuffle algorithm
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function initializeFlyers() {
+      const wallBoard = document.getElementById('wall-board');
+      if (!wallBoard) return;
+      
+      const flyers = Array.from(wallBoard.querySelectorAll('[data-flyer]'));
+      
+      // Shuffle the order of flyers
+      const shuffledFlyers = shuffleArray(flyers);
+      
+      // Re-append in shuffled order
+      shuffledFlyers.forEach((flyer) => {
+        wallBoard.appendChild(flyer);
+      });
+      
+      // Apply random styles to each flyer
+      flyers.forEach((flyer) => {
+        const el = flyer;
+        
+        // Random rotation (-6 to 6 degrees)
+        const rotation = Math.floor(Math.random() * 13) - 6;
+        // Random margin adjustments
+        const marginTop = Math.floor(Math.random() * 50);
+        const marginLeft = Math.floor(Math.random() * 30) - 15;
+        
+        el.style.setProperty('--rotation', `${rotation}deg`);
+        el.style.setProperty('--margin-top', `${marginTop}px`);
+        el.style.setProperty('--margin-left', `${marginLeft}px`);
+        el.style.transform = `rotate(${rotation}deg)`;
+        el.style.marginTop = `${marginTop}px`;
+        el.style.marginLeft = `${marginLeft}px`;
+        
+        // Random tape color
+        const tape = el.querySelector('[data-tape]');
+        if (tape) {
+          const isOrange = Math.random() > 0.5;
+          if (!isOrange) {
+            tape.classList.add('tape-white');
+          }
+        }
+      });
+    }
+    
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', initializeFlyers);
+    document.addEventListener('astro:page-load', initializeFlyers);
+  </script>
+
+  <!-- Data for client-side embedded in a hidden div -->
+  <div id="initial-articles-data" style="display:none" set:html={JSON.stringify(articles)}></div>
+
+  <!-- Client-side Articles Loader (from localStorage) -->
+  <script>
+    const STORAGE_KEY = 'vimc_articles';
+    const initialArticles = JSON.parse(document.getElementById('initial-articles-data').textContent || '[]');
+
+    function getStoredArticlesOrInitial() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(stored)) return stored;
+      } catch {
+        // ignore
+      }
+      return initialArticles;
+    }
+
+    function normalizeImageSrc(src) {
+      if (!src) return '';
+      // Remove "public/" prefix if present
+      let s = src;
+      if (s.startsWith('public/')) {
+        s = s.slice(6);
+      }
+      if (s.startsWith('http') || s.startsWith('/')) return s;
+      return '/' + s;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/\x27/g, "&#039;");
+    }
+
+    function contentTypeBadge(type) {
+      const map = {
+        pdf: { icon: '📕', label: 'PDF' },
+        html: { icon: '📄', label: 'HTML' },
+        text: { icon: '📝', label: 'TEXT' },
+        audio: { icon: '🎵', label: 'AUDIO' },
+        youtube: { icon: '▶️', label: 'YOUTUBE' },
+      };
+      return map[type] || map.html;
+    }
+
+    function renderFlyerHTML(article) {
+      const sizeClasses = {
+        small: 'w-48 md:w-52',
+        normal: 'w-56 md:w-64',
+        large: 'w-72 md:w-80 text-lg',
+      };
+      const typeClasses = {
+        landscape: 'aspect-[4/3]',
+        portrait: 'aspect-[3/4]',
+      };
+
+      const badge = contentTypeBadge(article.contentType);
+      const stickerNew = article.sticker === 'new'
+        ? '<div class="sticker-new absolute top-2 -right-2 px-2 py-0.5 text-xs font-bold text-white -rotate-12 z-20">MỚI</div>'
+        : '';
+      const stickerHot = article.sticker === 'hot'
+        ? '<div class="sticker-hot absolute -bottom-2 -right-2 w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm rotate-12 z-20">HOT</div>'
+        : '';
+
+      const fastener = article.fastener === 'tape'
+        ? '<div class="tape absolute w-24 h-7 -top-2.5 left-1/2 -translate-x-1/2 -rotate-2 shadow" data-tape></div>'
+        : article.fastener === 'pin'
+          ? '<div class="pin absolute -top-4 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full shadow-lg z-10"></div>'
+          : '<div class="clip absolute -top-4 right-5 w-4 h-10 bg-transparent"></div>';
+
+      return `
+        <div
+          class="flyer flyer-card group block p-4 relative cursor-pointer ${sizeClasses[article.size] || sizeClasses.normal}"
+          data-flyer
+          data-fastener="${escapeHtml(article.fastener || 'pin')}"
+          data-article-id="${escapeHtml(article.id)}"
+          role="button"
+          tabindex="0"
+        >
+          ${fastener}
+          ${stickerNew}
+          ${stickerHot}
+
+          <div class="relative overflow-hidden ${typeClasses[article.type] || typeClasses.landscape} mb-3">
+            <img
+              src="${escapeHtml(normalizeImageSrc(article.image))}"
+              alt="${escapeHtml(article.title)}"
+              class="w-full h-full object-cover border border-gray-200 dark:border-gray-700 sepia-[.2] group-hover:sepia-0 transition-all duration-500"
+              loading="lazy"
+            />
+            <div class="absolute bottom-2 right-2 px-2 py-1 bg-black/50 backdrop-blur-sm rounded text-xs text-white flex items-center gap-1">
+              <span>${badge.icon}</span>
+              <span>${badge.label}</span>
+            </div>
+          </div>
+
+          <h3 class="text-vimc-blue dark:text-vimc-orange font-bold text-sm md:text-base leading-tight mb-2 line-clamp-2 group-hover:text-vimc-orange transition-colors">
+            ${escapeHtml(article.title)}
+          </h3>
+
+          <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm line-clamp-3 mb-3">
+            ${escapeHtml(article.desc || '')}
+          </p>
+
+          <div class="border-t border-dashed border-gray-300 dark:border-gray-600 pt-2 flex justify-between items-center text-[10px] md:text-xs text-gray-500 dark:text-gray-500 uppercase">
+            <span>${escapeHtml(article.author || '')}</span>
+            <span class="text-vimc-orange font-medium flex items-center gap-1">
+              Xem thêm
+              <svg class="w-3 h-3 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWallBoardFromStorage() {
+      const wallBoard = document.getElementById('wall-board');
+      if (!wallBoard) return;
+
+      const all = getStoredArticlesOrInitial();
+      const enabled = all.filter(a => a && a.enabled !== false);
+      wallBoard.innerHTML = enabled.map(renderFlyerHTML).join('');
+
+      // re-run random placement
+      try {
+        window.initializeFlyers?.();
+      } catch {
+        // ignore
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderWallBoardFromStorage);
+    document.addEventListener('astro:page-load', renderWallBoardFromStorage);
+  </script>
+
+  <!-- Article Panel Script -->
+  <script>
+    // Panel elements
+    const panel = document.getElementById('article-panel');
+    const backdrop = document.getElementById('panel-backdrop');
+    const content = document.getElementById('panel-content');
+    const closeBtn = document.getElementById('panel-close');
+    const fullscreenBtn = document.getElementById('panel-fullscreen');
+    const iframe = document.getElementById('panel-iframe');
+    const loading = document.getElementById('panel-loading');
+    
+    // Panel data elements
+    const panelImage = document.getElementById('panel-image');
+    const panelTitle = document.getElementById('panel-title');
+    const panelCategory = document.getElementById('panel-category');
+    const panelAuthor = document.getElementById('panel-author');
+    const panelDate = document.getElementById('panel-date');
+    
+    let isFullscreen = false;
+    let currentObjectUrl = null;
+
+    function safeRevokeObjectUrl() {
+      if (currentObjectUrl) {
+        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
+        currentObjectUrl = null;
+      }
+    }
+
+    // Normalize path: public/articles/... -> /articles/...
+    function normalizePath(path) {
+      if (!path) return '';
+      let p = path;
+      // Remove "public/" prefix if present
+      if (p.startsWith('public/')) {
+        p = p.slice(6); // remove "public"
+      }
+      // Ensure starts with /
+      if (!p.startsWith('/') && !p.startsWith('http')) {
+        p = '/' + p;
+      }
+      return p;
+    }
+
+    function getStoredArticlesOrInitial() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('vimc_articles') || 'null');
+        if (Array.isArray(stored)) return stored;
+      } catch {
+        // ignore
+      }
+      return [];
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/\x27/g, "&#039;");
+    }
+
+    function parseSimpleTextToHtml(text) {
+      const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+
+      function closeLists() {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      }
+
+      function inlineFormat(s) {
+        // very small markdown-ish: **bold** and *italic*
+        let t = escapeHtml(s);
+        t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        t = t.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        return t;
+      }
+
+      for (const rawLine of lines) {
+        const line = rawLine.trimEnd();
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+
+        if (trimmed.startsWith('### ')) {
+          closeLists();
+          out.push(`<h3>${inlineFormat(trimmed.slice(4))}</h3>`);
+          continue;
+        }
+        if (trimmed.startsWith('## ')) {
+          closeLists();
+          out.push(`<h2>${inlineFormat(trimmed.slice(3))}</h2>`);
+          continue;
+        }
+        if (trimmed.startsWith('# ')) {
+          closeLists();
+          out.push(`<h1>${inlineFormat(trimmed.slice(2))}</h1>`);
+          continue;
+        }
+        if (trimmed.startsWith('> ')) {
+          closeLists();
+          out.push(`<blockquote>${inlineFormat(trimmed.slice(2))}</blockquote>`);
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${inlineFormat(ulMatch[1])}</li>`);
+          continue;
+        }
+        if (olMatch) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol>'); inOl = true; }
+          out.push(`<li>${inlineFormat(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeLists();
+        out.push(`<p>${inlineFormat(trimmed)}</p>`);
+      }
+
+      closeLists();
+      return out.join('\n');
+    }
+
+    function buildTextArticleDocument(article, text) {
+      const bodyHtml = parseSimpleTextToHtml(text);
+      return `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(article?.title || 'Bài viết')}</title>
+    <style>
+      :root {
+        --page-bg: #f8fafc;
+        --paper: #ffffff;
+        --text: #0f172a;
+        --muted: rgba(15, 23, 42, 0.65);
+        --border: #e2e8f0;
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--page-bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+        line-height: 1.75;
+      }
+      .paper {
+        max-width: 860px;
+        margin: 0 auto;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        box-sizing: border-box;
+      }
+      .meta {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      h1 { font-size: 28px; margin: 0 0 10px; line-height: 1.25; }
+      h2 { font-size: 22px; margin: 20px 0 10px; line-height: 1.25; }
+      h3 { font-size: 18px; margin: 16px 0 8px; line-height: 1.25; }
+      p { margin: 10px 0; }
+      ul, ol { margin: 10px 0 10px 22px; padding: 0; }
+      li { margin: 6px 0; }
+      blockquote {
+        margin: 14px 0;
+        padding: 10px 14px;
+        border-left: 4px solid #94a3b8;
+        background: #f1f5f9;
+        border-radius: 10px;
+        color: rgba(15, 23, 42, 0.85);
+      }
+      hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="paper">
+      <h1>${escapeHtml(article?.title || '')}</h1>
+      <div class="meta">
+        <span>${escapeHtml(article?.author || '')}</span>
+        <span>•</span>
+        <span>${escapeHtml(article?.date || '')}</span>
+        <span>•</span>
+        <span>${escapeHtml(article?.category || '')}</span>
+      </div>
+      ${article?.desc ? `<p style="color: var(--muted); margin-top: 0;">${escapeHtml(article.desc)}</p><hr/>` : '<hr/>'}
+      ${bodyHtml}
+    </div>
+  </body>
+</html>`;
+    }
+
+    function openPanel(articleData) {
+      if (!panel || !iframe) return;
+
+      safeRevokeObjectUrl();
+      
+      // Set panel data
+      if (panelImage) panelImage.src = articleData.image;
+      if (panelTitle) panelTitle.textContent = articleData.title;
+      if (panelCategory) panelCategory.textContent = articleData.category;
+      if (panelAuthor) panelAuthor.textContent = articleData.author;
+      if (panelDate) panelDate.textContent = articleData.date;
+      
+      // Show loading
+      if (loading) loading.classList.remove('hidden');
+      
+      // Set iframe source based on content type
+      let contentUrl = articleData.contentPath;
+      
+      if (articleData.contentType === 'pdf') {
+        const pdfPath = normalizePath(articleData.contentPath);
+        contentUrl = `${pdfPath}#toolbar=1&navpanes=0&view=FitH`;
+      } else if (articleData.contentType === 'audio') {
+        // Normalize audio path
+        const audioPath = normalizePath(articleData.contentPath);
+        // Create audio player HTML
+        const audioHtml = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <style>
+              body { 
+                margin: 0; 
+                display: flex; 
+                flex-direction: column;
+                align-items: center; 
+                justify-content: center; 
+                min-height: 100vh; 
+                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+                font-family: system-ui, sans-serif;
+                color: white;
+                padding: 20px;
+                box-sizing: border-box;
+              }
+              .audio-container {
+                text-align: center;
+                max-width: 500px;
+                padding: 40px;
+                background: rgba(255,255,255,0.1);
+                border-radius: 20px;
+                backdrop-filter: blur(10px);
+              }
+              .audio-icon { font-size: 80px; margin-bottom: 20px; }
+              h2 { margin: 0 0 10px; font-size: 24px; }
+              p { margin: 0 0 30px; opacity: 0.8; }
+              audio { width: 100%; }
+            </style>
+          </head>
+          <body>
+            <div class="audio-container">
+              <div class="audio-icon">🎵</div>
+              <h2>${articleData.title}</h2>
+              <p>${articleData.desc}</p>
+              <audio controls autoplay>
+                <source src="${audioPath}" type="audio/mpeg">
+                <source src="${audioPath}" type="audio/wav">
+                <source src="${audioPath}" type="audio/ogg">
+                Trình duyệt không hỗ trợ audio.
+              </audio>
+            </div>
+          </body>
+          </html>
+        `;
+        const blob = new Blob([audioHtml], { type: 'text/html' });
+        contentUrl = URL.createObjectURL(blob);
+        currentObjectUrl = contentUrl;
+      } else if (articleData.contentType === 'youtube') {
+        // Extract YouTube video ID from URL
+        function getYouTubeVideoId(url) {
+          if (!url) return null;
+          var regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+          var match = url.match(regExp);
+          return (match && match[2].length === 11) ? match[2] : null;
+        }
+        
+        var videoId = getYouTubeVideoId(articleData.contentPath);
+        
+        if (videoId) {
+          // Create YouTube embed player
+          var youtubeHtml = '<!DOCTYPE html>' +
+            '<html>' +
+            '<head>' +
+            '<meta charset="utf-8">' +
+            '<style>' +
+            '* { margin: 0; padding: 0; box-sizing: border-box; }' +
+            'body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); font-family: system-ui, sans-serif; padding: 20px; }' +
+            '.video-container { width: 100%; max-width: 1200px; background: rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }' +
+            '.video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }' +
+            '.video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }' +
+            '.video-info { padding: 16px 20px; background: rgba(255,255,255,0.05); color: white; }' +
+            '.video-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }' +
+            '.video-meta { font-size: 14px; opacity: 0.7; }' +
+            '</style>' +
+            '</head>' +
+            '<body>' +
+            '<div class="video-container">' +
+            '<div class="video-wrapper">' +
+            '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
+            '</div>' +
+            '<div class="video-info">' +
+            '<div class="video-title">' + (articleData.title || 'Video') + '</div>' +
+            '<div class="video-meta">' + (articleData.author || '') + ' • ' + (articleData.date || '') + '</div>' +
+            '</div>' +
+            '</div>' +
+            '</body>' +
+            '</html>';
+          var blob = new Blob([youtubeHtml], { type: 'text/html' });
+          contentUrl = URL.createObjectURL(blob);
+          currentObjectUrl = contentUrl;
+        } else {
+          // Invalid YouTube URL - show error
+          var errorHtml = '<!DOCTYPE html>' +
+            '<html>' +
+            '<head><meta charset="utf-8"><style>body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#1e293b;color:#f87171;font-family:system-ui;text-align:center;}</style></head>' +
+            '<body><div><p style="font-size:48px;">⚠️</p><p>URL YouTube không hợp lệ</p><p style="margin-top:10px;font-size:14px;color:#94a3b8;">' + (articleData.contentPath || 'Chưa có URL') + '</p></div></body>' +
+            '</html>';
+          var blob = new Blob([errorHtml], { type: 'text/html' });
+          contentUrl = URL.createObjectURL(blob);
+          currentObjectUrl = contentUrl;
+        }
+      } else if (articleData.contentType === 'text') {
+        // Render inline text content when available; otherwise fetch text file
+        const useInline = typeof articleData.textContent === 'string' && articleData.textContent.trim().length > 0;
+        if (useInline) {
+          const doc = buildTextArticleDocument(articleData, articleData.textContent);
+          const blob = new Blob([doc], { type: 'text/html' });
+          contentUrl = URL.createObjectURL(blob);
+          currentObjectUrl = contentUrl;
+        } else if (articleData.contentPath) {
+          const textPath = normalizePath(articleData.contentPath);
+          fetch(textPath)
+            .then(res => res.text())
+            .then(text => {
+              const doc = buildTextArticleDocument(articleData, text);
+              const blob = new Blob([doc], { type: 'text/html' });
+              safeRevokeObjectUrl();
+              currentObjectUrl = URL.createObjectURL(blob);
+              iframe.src = currentObjectUrl;
+            })
+            .catch(() => {
+              const doc = buildTextArticleDocument(articleData, 'Không tải được nội dung.');
+              const blob = new Blob([doc], { type: 'text/html' });
+              contentUrl = URL.createObjectURL(blob);
+              currentObjectUrl = contentUrl;
+              iframe.src = contentUrl;
+            });
+          return; // iframe src set asynchronously
+        } else {
+          const doc = buildTextArticleDocument(articleData, 'Chưa có nội dung.');
+          const blob = new Blob([doc], { type: 'text/html' });
+          contentUrl = URL.createObjectURL(blob);
+          currentObjectUrl = contentUrl;
+        }
+      } else {
+        // HTML or other - normalize path
+        const htmlPath = normalizePath(articleData.contentPath);
+        if (htmlPath.endsWith('/')) {
+          contentUrl = `${htmlPath}index.html`;
+        } else {
+          contentUrl = htmlPath;
+        }
+      }
+      
+      iframe.src = contentUrl;
+      
+      // Hide loading when iframe loads
+      iframe.onload = () => {
+        if (loading) loading.classList.add('hidden');
+      };
+      
+      // Show panel with animation
+      panel.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePanel() {
+      if (!panel || !iframe) return;
+      
+      panel.classList.remove('active');
+      document.body.style.overflow = '';
+      
+      // Reset after animation
+      setTimeout(() => {
+        iframe.src = '';
+        safeRevokeObjectUrl();
+        if (isFullscreen) {
+          toggleFullscreen();
+        }
+      }, 400);
+    }
+
+    function toggleFullscreen() {
+      if (!content) return;
+      // Use Fullscreen API to toggle true fullscreen (F11-like)
+      try {
+        if (!document.fullscreenElement) {
+          // request fullscreen on the panel content
+          content?.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      } catch (err) {
+        // Fallback: toggle local fullscreen class
+        isFullscreen = !isFullscreen;
+        content.classList.toggle('fullscreen', isFullscreen);
+      }
+    }
+
+    // Sync isFullscreen state when browser fullscreen changes
+    document.addEventListener('fullscreenchange', () => {
+      const fsElem = document.fullscreenElement;
+      isFullscreen = !!fsElem;
+      if (content) {
+        content.classList.toggle('fullscreen', isFullscreen);
+      }
+    });
+
+    function findArticleById(id) {
+      const list = getStoredArticlesOrInitial();
+      return list.find((a) => a && a.id === id);
+    }
+
+    // Event delegation for flyers (supports dynamic render)
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      const flyer = target?.closest?.('[data-flyer]');
+      if (!flyer) return;
+      e.preventDefault();
+
+      const id = flyer.dataset.articleId || '';
+      const article = findArticleById(id);
+      if (!article) return;
+      openPanel(article);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const target = e.target;
+      const flyer = target?.closest?.('[data-flyer]');
+      if (!flyer) return;
+      e.preventDefault();
+      flyer.click();
+    });
+
+    // Close panel events
+    closeBtn?.addEventListener('click', closePanel);
+    backdrop?.addEventListener('click', closePanel);
+    fullscreenBtn?.addEventListener('click', toggleFullscreen);
+    
+    // Escape key to close
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panel?.classList.contains('active')) {
+        closePanel();
+      }
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,775 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vimc-blue: #0054a6;
+  --vimc-orange: #f37021;
+  --vimc-blue-dark: #003366;
+  --paper-color: #fdfbf7;
+}
+
+.dark {
+  --paper-color: #1a1a2e;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--vimc-blue-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vimc-orange);
+  border-radius: 4px;
+}
+
+/* ============================================
+   ANIMATED OCEAN BACKGROUND
+   ============================================ */
+
+/* Main Ocean Container - LIGHT MODE (default) */
+.ocean-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  overflow: hidden;
+  /* Light mode: Very light blue-white sky gradient */
+  background: linear-gradient(180deg, 
+    #f0f8ff 0%,      /* Alice blue - very light */
+    #e8f4fc 15%,     /* Very light sky blue */
+    #dbedf9 30%,     /* Soft light blue */
+    #c9e4f6 50%,     /* Light blue */
+    #b8daf2 70%,     /* Soft blue */
+    #a8d4f0 85%,     /* Light ocean blue */
+    #98cceb 100%     /* Soft sky blue */
+  );
+  transition: background 0.5s ease;
+}
+
+/* Stars Effect - Hidden in light mode */
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60vh;
+  width: 1px;
+  height: 1px;
+  background: transparent;
+  box-shadow: 
+    10vw 10vh #fff,
+    20vw 40vh #fff,
+    35vw 15vh #fff,
+    60vw 5vh #fff,
+    70vw 45vh #fff,
+    80vw 20vh #fff,
+    15vw 55vh #fff,
+    50vw 10vh #fff,
+    85vw 35vh #fff,
+    5vw 30vh #fff,
+    45vw 25vh #fff,
+    92vw 8vh #fff,
+    28vw 48vh #fff,
+    75vw 12vh #fff,
+    40vw 38vh #fff;
+  animation: twinkle 5s infinite alternate;
+  opacity: 0;  /* Hidden in light mode */
+  transition: opacity 0.5s ease;
+}
+
+.stars::after {
+  content: " ";
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  background: transparent;
+  box-shadow: 
+    5vw 25vh #fff,
+    25vw 5vh #fff,
+    45vw 35vh #fff,
+    55vw 15vh #fff,
+    75vw 5vh #fff,
+    90vw 25vh #fff,
+    12vw 42vh #fff,
+    62vw 28vh #fff,
+    38vw 52vh #fff,
+    82vw 18vh #fff;
+  animation: twinkle 7s infinite alternate-reverse;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.3; transform: scale(0.8); }
+  100% { opacity: 0.8; transform: scale(1.2); }
+}
+
+/* Sun Glow - Light mode (replaces moon) */
+.moon-glow {
+  position: absolute;
+  top: 30px;
+  right: 15%;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, 
+    rgba(255, 220, 100, 0.9) 0%,
+    rgba(255, 200, 80, 0.6) 30%,
+    rgba(255, 180, 60, 0.3) 50%,
+    transparent 70%
+  );
+  filter: blur(3px);
+  z-index: 1;
+  box-shadow: 
+    0 0 40px rgba(255, 200, 80, 0.35),
+    0 0 70px rgba(255, 180, 60, 0.2),
+    0 0 100px rgba(255, 160, 50, 0.1);
+  border-radius: 50%;
+  transition: all 0.5s ease;
+}
+
+/* Clouds - Light mode: White fluffy clouds */
+.cloud {
+  position: absolute;
+  background: radial-gradient(closest-side, 
+    rgba(255, 255, 255, 0.95), 
+    rgba(255, 255, 255, 0.7), 
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  border-radius: 50%;
+  filter: blur(20px);
+  z-index: 2;
+  transition: all 0.5s ease;
+}
+
+.cloud-1 {
+  top: 20px;
+  left: -10%;
+  width: 400px;
+  height: 150px;
+  animation: cloudDriftRight 80s linear infinite;
+  opacity: 0.9;
+}
+
+.cloud-2 {
+  top: 80px;
+  right: -5%;
+  width: 350px;
+  height: 120px;
+  animation: cloudDriftLeft 100s linear infinite;
+  opacity: 0.85;
+}
+
+.cloud-3 {
+  top: 40px;
+  left: 45%;
+  width: 300px;
+  height: 100px;
+  background: radial-gradient(closest-side, 
+    rgba(255, 255, 255, 0.9), 
+    rgba(255, 255, 255, 0.5), 
+    transparent
+  );
+  animation: cloudPulse 15s ease-in-out infinite alternate;
+  opacity: 0.8;
+}
+
+@keyframes cloudDriftRight {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(150px); }
+}
+
+@keyframes cloudDriftLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-150px); }
+}
+
+@keyframes cloudPulse {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.1); opacity: 0.7; }
+}
+
+/* Wave SVG */
+.wave-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  min-height: 400px;
+  z-index: 3;
+}
+
+.wave-path {
+  animation: waveMove ease-in-out infinite alternate;
+  transform-origin: center bottom;
+}
+
+.wave-path:nth-child(1) {
+  animation-duration: 10s;
+  opacity: 0.6;
+  fill: #0EA5E9;  /* Light mode: Bright cyan */
+}
+
+.wave-path:nth-child(2) {
+  animation-duration: 14s;
+  opacity: 0.7;
+  fill: #0284C7;  /* Light mode: Sky blue */
+}
+
+.wave-path:nth-child(3) {
+  animation-duration: 7s;
+  opacity: 0.5;
+  fill: #38BDF8;  /* Light mode: Light blue */
+}
+
+@keyframes waveMove {
+  0% { transform: scaleY(1) skewX(0deg); }
+  100% { transform: scaleY(1.2) skewX(-2deg); }
+}
+
+/* ============================================
+   DARK MODE - Night Ocean
+   ============================================ */
+.dark .ocean-container {
+  background: linear-gradient(180deg, 
+    #020617 0%,      /* Deep night sky */
+    #0f172a 30%,     /* Dark blue */
+    #1e3a5f 60%,     /* Night blue */
+    #0054a6 100%     /* VIMC blue */
+  );
+}
+
+/* Stars visible in dark mode */
+.dark .stars {
+  opacity: 0.6;
+}
+
+/* Moon glow in dark mode */
+.dark .moon-glow {
+  top: -50px;
+  right: 10%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, 
+    rgba(255, 255, 255, 0.2) 0%, 
+    rgba(200, 220, 255, 0.1) 40%,
+    transparent 70%
+  );
+  filter: blur(40px);
+  box-shadow: 
+    0 0 80px rgba(200, 220, 255, 0.3),
+    0 0 120px rgba(150, 180, 255, 0.2);
+}
+
+/* Dark mode clouds - Translucent night clouds */
+.dark .cloud {
+  background: radial-gradient(closest-side, 
+    rgba(255, 255, 255, 0.12), 
+    rgba(255, 255, 255, 0.05), 
+    transparent
+  );
+  filter: blur(30px);
+}
+
+.dark .cloud-1 {
+  top: -60px;
+  width: 600px;
+  height: 250px;
+  opacity: 0.6;
+}
+
+.dark .cloud-2 {
+  top: 40px;
+  width: 500px;
+  height: 200px;
+  opacity: 0.4;
+}
+
+.dark .cloud-3 {
+  top: -100px;
+  width: 400px;
+  height: 200px;
+  background: radial-gradient(closest-side, rgba(147, 197, 253, 0.12), transparent);
+  opacity: 0.5;
+}
+
+/* Dark mode waves - Deep ocean colors */
+.dark .wave-path:nth-child(1) { 
+  fill: #1e3a8a; 
+  opacity: 0.4;
+}
+.dark .wave-path:nth-child(2) { 
+  fill: #1d4ed8; 
+  opacity: 0.5;
+}
+.dark .wave-path:nth-child(3) { 
+  fill: #3b82f6; 
+  opacity: 0.3;
+}
+
+/* ============================================
+   END ANIMATED OCEAN BACKGROUND
+   ============================================ */
+
+/* View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(flyer-image),
+::view-transition-new(flyer-image) {
+  animation-duration: 0.5s;
+}
+
+/* Flyer base styles */
+.flyer {
+  background-color: var(--paper-color);
+  background-image: linear-gradient(to bottom right, rgba(0,0,0,0.02) 0%, transparent 100%);
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Flyer card with curled corners effect */
+.flyer-card {
+  position: relative;
+  box-shadow: 
+    4px 8px 16px rgba(0,0,0,0.2),
+    inset 0 -2px 6px rgba(0,0,0,0.04),
+    inset -2px 0 6px rgba(0,0,0,0.02);
+  transition: 
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease-out;
+}
+
+/* Curled paper effect - before hover */
+.flyer-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 45px;
+  height: 45px;
+  background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.02) 50%);
+  border-radius: 0 0 0 100%;
+  transition: all 0.3s ease-out;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.flyer-card::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 35px;
+  height: 35px;
+  background: linear-gradient(135deg, 
+    transparent 40%, 
+    rgba(0,0,0,0.06) 45%,
+    rgba(0,0,0,0.12) 50%,
+    var(--paper-color) 50%
+  );
+  border-radius: 0 0 0 80%;
+  box-shadow: -2px -2px 6px rgba(0,0,0,0.08);
+  transition: all 0.3s ease-out;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Hover state - flatten the curl */
+.flyer-card:hover {
+  transform: rotate(0deg) scale(1.06) translateY(-4px) !important;
+  z-index: 100;
+  box-shadow: 
+    12px 16px 32px rgba(0,0,0,0.35),
+    0 0 24px rgba(243, 112, 33, 0.25);
+}
+
+.flyer-card:hover::before,
+.flyer-card:hover::after {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+/* Active/click state */
+.flyer-card:active {
+  transform: rotate(0deg) scale(1.02) !important;
+  transition-duration: 0.1s;
+}
+
+.dark .flyer {
+  background-color: #1e1e30;
+  background-image: linear-gradient(to bottom right, rgba(255,255,255,0.02) 0%, transparent 100%);
+}
+
+.dark .flyer-card::after {
+  background: linear-gradient(135deg, 
+    transparent 40%, 
+    rgba(255,255,255,0.05) 45%,
+    rgba(255,255,255,0.1) 50%,
+    #1e1e30 50%
+  );
+}
+
+/* Tape effect */
+.tape {
+  background-color: rgba(243, 112, 33, 0.7);
+  border-left: 2px dashed rgba(255,255,255,0.3);
+  border-right: 2px dashed rgba(255,255,255,0.3);
+}
+
+.tape-white {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Pin effect */
+.pin {
+  background: radial-gradient(circle at 30% 30%, #ff4d4d, #990000);
+}
+
+.pin::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.3);
+  transform: translate(3px, 3px);
+  z-index: -1;
+}
+
+/* Clip effect */
+.clip {
+  border: 3px solid #555;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+
+/* Sticker effects */
+.sticker-new {
+  background: red;
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.sticker-hot {
+  background: var(--vimc-orange);
+  border: 2px solid white;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Morph transition overlay */
+.article-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 51, 102, 0.98);
+  backdrop-filter: blur(10px);
+}
+
+/* PDF Container */
+.pdf-container {
+  width: 100%;
+  height: calc(100vh - 80px);
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dark .pdf-container {
+  background: #1a1a2e;
+}
+
+/* Fullscreen mode */
+.fullscreen-mode {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  border-radius: 0 !important;
+  height: 100vh !important;
+}
+
+/* Background pattern */
+.bg-pattern {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(243, 112, 33, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(0, 84, 166, 0.1) 0%, transparent 50%);
+}
+
+/* Glow effect on hover */
+.glow-hover:hover {
+  box-shadow: 0 0 30px rgba(243, 112, 33, 0.5);
+}
+
+/* Loading animation */
+.loading-spinner {
+  border: 3px solid rgba(243, 112, 33, 0.3);
+  border-top-color: var(--vimc-orange);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   ARTICLE PANEL OVERLAY
+   ======================================== */
+.article-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.article-panel.active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Backdrop */
+.article-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 20, 40, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+
+.article-panel.active .article-panel-backdrop {
+  opacity: 1;
+}
+
+/* Content Panel */
+.article-panel-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  width: 94%;
+  max-width: 1000px;
+  height: 90vh;
+  max-height: 900px;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  opacity: 0;
+  transition: 
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.dark .article-panel-content {
+  background: #1a1a2e;
+}
+
+.article-panel.active .article-panel-content {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+/* Fullscreen mode */
+.article-panel-content.fullscreen {
+  width: 100%;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  top: 0;
+  left: 0;
+  transform: none;
+}
+
+.article-panel.active .article-panel-content.fullscreen {
+  transform: none;
+}
+
+/* Close Button */
+.article-panel-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.article-panel-close:hover {
+  background: rgba(243, 112, 33, 0.9);
+  transform: scale(1.1);
+}
+
+/* Fullscreen Button */
+.article-panel-fullscreen {
+  position: absolute;
+  top: 16px;
+  right: 68px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.article-panel-fullscreen:hover {
+  background: rgba(0, 84, 166, 0.9);
+  transform: scale(1.1);
+}
+
+/* Header */
+.article-panel-header {
+  position: relative;
+  height: 200px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.article-panel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.article-panel-header-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+}
+
+.article-panel-category {
+  display: inline-block;
+  background: var(--vimc-orange);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+  width: fit-content;
+}
+
+.article-panel-title {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0 0 8px 0;
+}
+
+.article-panel-meta {
+  display: flex;
+  gap: 8px;
+  color: rgba(255,255,255,0.7);
+  font-size: 13px;
+}
+
+/* Body - iframe container */
+.article-panel-body {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.dark .article-panel-body {
+  background: #12121f;
+}
+
+.article-panel-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+
+.dark .article-panel-iframe {
+  background: #1a1a2e;
+}
+
+/* Loading */
+.article-panel-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.95);
+  gap: 12px;
+  color: #666;
+  font-size: 14px;
+}
+
+.dark .article-panel-loading {
+  background: rgba(26, 26, 46, 0.95);
+  color: #aaa;
+}
+
+.article-panel-loading.hidden {
+  display: none;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .article-panel-content {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+  
+  .article-panel-header {
+    height: 160px;
+  }
+  
+  .article-panel-title {
+    font-size: 1.2rem;
+  }
+  
+  .article-panel-fullscreen {
+    display: none;
+  }
+}
+
