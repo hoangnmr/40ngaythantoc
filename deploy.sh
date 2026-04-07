@@ -7,8 +7,9 @@
 
 # Configuration
 SERVER_USER="root"                          # SSH username
-SERVER_HOST="103.7.43.98"                   # Server IP or domain
-SERVER_PATH="/var/www/40days"               # Path on server
+SERVER_HOST="103.72.98.102"                 # Server IP or domain
+SERVER_PORT=24700                            # SSH port
+SERVER_PATH="/var/www/ttport/40days"         # Path on server
 BUILD_DIR="dist"                            # Build output directory
 BRANCH="main"                               # Git branch
 
@@ -120,7 +121,7 @@ if [ "$SKIP_DEPLOY" = false ]; then
     
     # Deploy using rsync (more efficient than scp)
     echo -e "${CYAN}📌 Uploading files to $SERVER_HOST...${NC}"
-    rsync -avz --delete --progress "$BUILD_DIR/" "${SERVER_USER}@${SERVER_HOST}:${SERVER_PATH}/"
+    rsync -avz -e "ssh -p $SERVER_PORT" --delete --progress "$BUILD_DIR/" "${SERVER_USER}@${SERVER_HOST}:${SERVER_PATH}/"
     
     if [ $? -ne 0 ]; then
         echo -e "${RED}❌ Deployment failed!${NC}"
@@ -141,5 +142,5 @@ echo -e "${GREEN}========================================"
 echo -e "   ✅ All done!"
 echo -e "========================================${NC}"
 echo ""
-echo -e "${CYAN}🌐 Website: https://tanthuan.io.vn/40days${NC}"
+echo -e "${CYAN}🌐 Website: https://ttport.vn/40days${NC}"
 echo ""

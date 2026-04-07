@@ -40,9 +40,9 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           REMOTE_HOST: ${{ secrets.SERVER_HOST }}
           REMOTE_USER: ${{ secrets.SERVER_USER }}
-          REMOTE_PORT: ${{ secrets.SERVER_PORT || 22 }}
+          REMOTE_PORT: ${{ secrets.SERVER_PORT || 24700 }}
           SOURCE: "dist/"
-          TARGET: "/var/www/40days"
+          TARGET: "/var/www/ttport/40days"
           ARGS: "-avz --delete"
           EXCLUDE: ".git*, .github*"
 

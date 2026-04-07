@@ -12,8 +12,9 @@ param(
 
 # Configuration
 $SERVER_USER = "root"                          # SSH username
-$SERVER_HOST = "103.7.43.98"                   # Server IP or domain
-$SERVER_PATH = "/var/www/40days"               # Path on server
+$SERVER_HOST = "103.72.98.102"                 # Server IP or domain
+$SERVER_PORT = 24700                            # SSH port
+$SERVER_PATH = "/var/www/ttport/40days"         # Path on server
 $BUILD_DIR = "dist"                            # Build output directory
 
 # Colors for output
@@ -90,7 +91,7 @@ if (-not $SkipDeploy) {
     
     # Option 2: Using scp
     Write-Info "Uploading files to $SERVER_HOST..."
-    scp -r "$BUILD_DIR/*" "${SERVER_USER}@${SERVER_HOST}:${SERVER_PATH}/"
+    scp -P $SERVER_PORT -r "$BUILD_DIR/*" "${SERVER_USER}@${SERVER_HOST}:${SERVER_PATH}/"
     
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Deployment failed!"
@@ -111,5 +112,5 @@ Write-Host "========================================" -ForegroundColor Green
 Write-Host "   ✅ All done!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 Write-Host ""
-Write-Host "🌐 Website: https://tanthuan.io.vn/40days" -ForegroundColor Cyan
+Write-Host "🌐 Website: https://ttport.vn/40days" -ForegroundColor Cyan
 Write-Host ""
