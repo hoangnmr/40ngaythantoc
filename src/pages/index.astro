@@ -6,6 +6,9 @@ import { articles, getEnabledArticles } from '../data/articles';
 
 // Only show enabled articles
 const enabledArticles = getEnabledArticles();
+
+// Get base URL for asset paths
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout title="VIMC Bứt Phá - Báo Tường Tân Thuận">
@@ -16,20 +19,23 @@ const enabledArticles = getEnabledArticles();
   <header class="text-center py-4 md:py-6 px-4">
     <!-- Logo -->
     <div class="w-16 h-16 md:w-20 md:h-20 rounded-full mx-auto mb-2 overflow-hidden shadow-lg shadow-vimc-orange/30 animate-pulse-glow">
-      <img src="/logo40days.jpg" alt="VIMC 40 Ngày Thần Tốc" class="w-full h-full object-cover" />
+      <img src={`${baseUrl}/logo40days.jpg`} alt="VIMC 40 Ngày Thần Tốc" class="w-full h-full object-cover" />
     </div>
     
-    <h1 class="text-2xl md:text-4xl font-black uppercase tracking-wide text-white drop-shadow-lg">
+    <h1 class="text-2xl md:text-4xl font-black uppercase tracking-wide text-slate-900 dark:text-white drop-shadow-lg">
       Chiến dịch VIMC Bứt Phá
     </h1>
     
     <h2 class="inline-block mt-2 px-5 py-1.5 text-base md:text-xl font-bold text-vimc-orange bg-white/10 backdrop-blur-sm rounded-full border-2 border-vimc-orange">
-      40 NGÀY THẦN TỐC - CẢNG TÂN THUẬN
+      Tân Thuận: Thần tốc hành động - Bứt phá thành công
     </h2>
     
-    <p class="mt-2 text-white/70 text-xs md:text-sm">
-      🚢 Cùng nhau về đích - Vượt mọi thử thách
-    </p>
+    <div class="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-vimc-blue/20 to-vimc-orange/20 dark:from-vimc-blue/10 dark:to-vimc-orange/10 backdrop-blur-md rounded-full border border-white/30">
+      <span class="text-lg">📰</span>
+      <span class="text-sm md:text-base font-bold text-slate-800 dark:text-white">
+        Tổng số bài viết: <span class="text-vimc-orange">{enabledArticles.length}</span>
+      </span>
+    </div>
   </header>
   
   <!-- Wall Board -->
@@ -45,9 +51,9 @@ const enabledArticles = getEnabledArticles();
   </main>
   
   <!-- Footer -->
-  <footer class="text-center py-8 text-white/50 text-sm">
+  <footer class="text-center py-8 text-slate-700 dark:text-white/50 text-sm">
     <p>© 2025 VIMC Tân Thuận - Báo tường nội bộ</p>
-    <p class="mt-1 text-vimc-orange">Vươn ra biển lớn 🌊</p>
+    <p class="mt-1 text-vimc-orange font-semibold">Vươn ra biển lớn 🌊</p>
   </footer>
 
   <!-- Article Panel Overlay -->
@@ -154,20 +160,22 @@ const enabledArticles = getEnabledArticles();
 
   <!-- Data for client-side embedded in a hidden div -->
   <div id="initial-articles-data" style="display:none" set:html={JSON.stringify(articles)}></div>
+  <div id="base-url-data" style="display:none">{baseUrl}</div>
 
-  <!-- Client-side Articles Loader (from localStorage) -->
+  <!-- Client-side Articles Loader -->
   <script>
-    const STORAGE_KEY = 'vimc_articles';
     const initialArticles = JSON.parse(document.getElementById('initial-articles-data').textContent || '[]');
+    const BASE_URL = document.getElementById('base-url-data')?.textContent || '';
 
-    function getStoredArticlesOrInitial() {
-      try {
-        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (Array.isArray(stored)) return stored;
-      } catch {
-        // ignore
-      }
+    function getArticles() {
       return initialArticles;
+    }
+
+    function withBase(path) {
+      if (!path) return '';
+      if (path.startsWith('http://') || path.startsWith('https://')) return path;
+      if (path.startsWith('/')) return `${BASE_URL}${path}`;
+      return `${BASE_URL}/${path}`;
     }
 
     function normalizeImageSrc(src) {
@@ -177,8 +185,8 @@ const enabledArticles = getEnabledArticles();
       if (s.startsWith('public/')) {
         s = s.slice(6);
       }
-      if (s.startsWith('http') || s.startsWith('/')) return s;
-      return '/' + s;
+      // Add base URL
+      return withBase(s.startsWith('/') ? s : '/' + s);
     }
 
     function escapeHtml(s) {
@@ -277,7 +285,7 @@ const enabledArticles = getEnabledArticles();
       const wallBoard = document.getElementById('wall-board');
       if (!wallBoard) return;
 
-      const all = getStoredArticlesOrInitial();
+      const all = getArticles();
       const enabled = all.filter(a => a && a.enabled !== false);
       wallBoard.innerHTML = enabled.map(renderFlyerHTML).join('');
 
@@ -295,6 +303,21 @@ const enabledArticles = getEnabledArticles();
 
   <!-- Article Panel Script -->
   <script>
+    // Get articles from embedded data
+    const initialArticles = JSON.parse(document.getElementById('initial-articles-data')?.textContent || '[]');
+    const BASE_URL = document.getElementById('base-url-data')?.textContent || '';
+    
+    function getArticles() {
+      return initialArticles;
+    }
+    
+    function withBase(path) {
+      if (!path) return '';
+      if (path.startsWith('http://') || path.startsWith('https://')) return path;
+      if (path.startsWith('/')) return `${BASE_URL}${path}`;
+      return `${BASE_URL}/${path}`;
+    }
+    
     // Panel elements
     const panel = document.getElementById('article-panel');
     const backdrop = document.getElementById('panel-backdrop');
@@ -321,7 +344,7 @@ const enabledArticles = getEnabledArticles();
       }
     }
 
-    // Normalize path: public/articles/... -> /articles/...
+    // Normalize path: public/articles/... -> /40days/articles/... (with base URL)
     function normalizePath(path) {
       if (!path) return '';
       let p = path;
@@ -329,21 +352,16 @@ const enabledArticles = getEnabledArticles();
       if (p.startsWith('public/')) {
         p = p.slice(6); // remove "public"
       }
+      // Already has full URL
+      if (p.startsWith('http://') || p.startsWith('https://')) {
+        return p;
+      }
       // Ensure starts with /
-      if (!p.startsWith('/') && !p.startsWith('http')) {
+      if (!p.startsWith('/')) {
         p = '/' + p;
       }
-      return p;
-    }
-
-    function getStoredArticlesOrInitial() {
-      try {
-        const stored = JSON.parse(localStorage.getItem('vimc_articles') || 'null');
-        if (Array.isArray(stored)) return stored;
-      } catch {
-        // ignore
-      }
-      return [];
+      // Add base URL
+      return `${BASE_URL}${p}`;
     }
 
     function escapeHtml(s) {
@@ -508,7 +526,7 @@ const enabledArticles = getEnabledArticles();
       safeRevokeObjectUrl();
       
       // Set panel data
-      if (panelImage) panelImage.src = articleData.image;
+      if (panelImage) panelImage.src = normalizePath(articleData.image);
       if (panelTitle) panelTitle.textContent = articleData.title;
       if (panelCategory) panelCategory.textContent = articleData.category;
       if (panelAuthor) panelAuthor.textContent = articleData.author;
@@ -577,6 +595,66 @@ const enabledArticles = getEnabledArticles();
         const blob = new Blob([audioHtml], { type: 'text/html' });
         contentUrl = URL.createObjectURL(blob);
         currentObjectUrl = contentUrl;
+      } else if (articleData.contentType === 'video') {
+        // Normalize video path
+        const videoPath = normalizePath(articleData.contentPath);
+        // Create video player HTML
+        const videoHtml = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <style>
+              body { 
+                margin: 0; 
+                display: flex; 
+                flex-direction: column;
+                align-items: center; 
+                justify-content: center; 
+                min-height: 100vh; 
+                background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+                font-family: system-ui, sans-serif;
+                color: white;
+                padding: 20px;
+                box-sizing: border-box;
+              }
+              .video-container {
+                text-align: center;
+                max-width: 900px;
+                width: 100%;
+                padding: 40px;
+                background: rgba(255,255,255,0.05);
+                border-radius: 20px;
+                backdrop-filter: blur(10px);
+              }
+              .video-icon { font-size: 80px; margin-bottom: 20px; }
+              h2 { margin: 0 0 10px; font-size: 24px; }
+              p { margin: 0 0 30px; opacity: 0.8; }
+              video { 
+                width: 100%; 
+                max-width: 100%;
+                border-radius: 12px;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+              }
+            </style>
+          </head>
+          <body>
+            <div class="video-container">
+              <div class="video-icon">🎬</div>
+              <h2>${articleData.title}</h2>
+              <p>${articleData.desc}</p>
+              <video controls autoplay>
+                <source src="${videoPath}" type="video/mp4">
+                <source src="${videoPath}" type="video/webm">
+                <source src="${videoPath}" type="video/ogg">
+                Trình duyệt không hỗ trợ video.
+              </video>
+            </div>
+          </body>
+          </html>
+        `;
+        const blob = new Blob([videoHtml], { type: 'text/html' });
+        contentUrl = URL.createObjectURL(blob);
+        currentObjectUrl = contentUrl;
       } else if (articleData.contentType === 'youtube') {
         // Extract YouTube video ID from URL
         function getYouTubeVideoId(url) {
@@ -587,9 +665,10 @@ const enabledArticles = getEnabledArticles();
         }
         
         var videoId = getYouTubeVideoId(articleData.contentPath);
+        var youtubeUrl = articleData.contentPath || ('https://www.youtube.com/watch?v=' + videoId);
         
         if (videoId) {
-          // Create YouTube embed player
+          // Create YouTube player with iframe embed + smart fallback
           var youtubeHtml = '<!DOCTYPE html>' +
             '<html>' +
             '<head>' +
@@ -597,24 +676,61 @@ const enabledArticles = getEnabledArticles();
             '<style>' +
             '* { margin: 0; padding: 0; box-sizing: border-box; }' +
             'body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); font-family: system-ui, sans-serif; padding: 20px; }' +
-            '.video-container { width: 100%; max-width: 1200px; background: rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }' +
-            '.video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }' +
+            '.video-container { width: 100%; max-width: 1000px; background: rgba(0,0,0,0.6); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }' +
+            '.video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; background: #000; }' +
             '.video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }' +
-            '.video-info { padding: 16px 20px; background: rgba(255,255,255,0.05); color: white; }' +
-            '.video-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }' +
+            '.video-content { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; text-align: center; padding: 40px; z-index: 10; }' +
+            '.video-content.show { display: flex; }' +
+            '.video-icon { font-size: 80px; margin-bottom: 30px; opacity: 0.9; }' +
+            '.video-message { font-size: 18px; margin-bottom: 10px; font-weight: 600; }' +
+            '.video-submessage { font-size: 14px; margin-bottom: 30px; opacity: 0.7; line-height: 1.6; }' +
+            '.youtube-btn { display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: #ff0000; color: white; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 18px; transition: all 0.3s; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }' +
+            '.youtube-btn:hover { background: #cc0000; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,0,0,0.6); }' +
+            '.youtube-btn svg { width: 28px; height: 28px; }' +
+            '.video-info { padding: 20px 24px; background: rgba(255,255,255,0.05); color: white; border-top: 1px solid rgba(255,255,255,0.1); }' +
+            '.video-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }' +
             '.video-meta { font-size: 14px; opacity: 0.7; }' +
             '</style>' +
             '</head>' +
             '<body>' +
             '<div class="video-container">' +
             '<div class="video-wrapper">' +
-            '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
+            '<iframe id="yt-player" src="https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
+            '<div class="video-content" id="fallback">' +
+            '<div class="video-icon">▶️</div>' +
+            '<div class="video-message">Video không thể phát nhúng</div>' +
+            '<div class="video-submessage">Nhấn nút bên dưới để xem video trên YouTube</div>' +
+            '<a href="' + youtubeUrl + '" target="_blank" class="youtube-btn">' +
+            '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>' +
+            'Xem trên YouTube' +
+            '</a>' +
+            '</div>' +
             '</div>' +
             '<div class="video-info">' +
             '<div class="video-title">' + (articleData.title || 'Video') + '</div>' +
             '<div class="video-meta">' + (articleData.author || '') + ' • ' + (articleData.date || '') + '</div>' +
             '</div>' +
             '</div>' +
+            '<script>' +
+            'var player = document.getElementById("yt-player");' +
+            'var fallback = document.getElementById("fallback");' +
+            'var timeout = setTimeout(function() {' +
+            '  fallback.classList.add("show");' +
+            '}, 8000);' +
+            'player.addEventListener("load", function() {' +
+            '  clearTimeout(timeout);' +
+            '});' +
+            'window.addEventListener("message", function(e) {' +
+            '  if (e.origin.indexOf("youtube") > -1 && e.data) {' +
+            '    try {' +
+            '      var data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;' +
+            '      if (data.event === "onReady" || data.event === "onStateChange") {' +
+            '        clearTimeout(timeout);' +
+            '      }' +
+            '    } catch(ex) {}' +
+            '  }' +
+            '});' +
+            '<\\/script>' +
             '</body>' +
             '</html>';
           var blob = new Blob([youtubeHtml], { type: 'text/html' });
@@ -729,7 +845,7 @@ const enabledArticles = getEnabledArticles();
     });
 
     function findArticleById(id) {
-      const list = getStoredArticlesOrInitial();
+      const list = getArticles();
       return list.find((a) => a && a.id === id);
     }
 

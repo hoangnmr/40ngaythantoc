@@ -215,6 +215,7 @@ import { articles } from '../data/articles';
                   <option value="pdf" class="bg-slate-800">📕 PDF</option>
                   <option value="text" class="bg-slate-800">📝 Text</option>
                   <option value="audio" class="bg-slate-800">🎵 Audio</option>
+                  <option value="video" class="bg-slate-800">🎬 Video</option>
                   <option value="youtube" class="bg-slate-800">▶️ YouTube</option>
                 </select>
               </div>
@@ -340,7 +341,16 @@ import { articles } from '../data/articles';
   </div>
 </BaseLayout>
 
-<script define:vars={{ initialArticles: articles }}>
+<script define:vars={{ initialArticles: articles, BASE_URL: import.meta.env.BASE_URL }}>
+  // Helper function to normalize paths with base URL
+  function normalizePath(path) {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    const base = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL;
+    const cleanPath = path.startsWith('/') ? path : '/' + path;
+    return base + cleanPath;
+  }
+
   // Password hash (SHA-256 of "NguyenHo@ng")
   const PASSWORD_HASH = '8a9c4f7e2b1d6a3c5e8f0a2b4d6c8e0f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d';
   
@@ -369,7 +379,7 @@ import { articles } from '../data/articles';
   }
   
   // State
-  let articles = JSON.parse(localStorage.getItem('vimc_articles') || 'null') || initialArticles;
+  let articles = initialArticles;
   let isAuthenticated = sessionStorage.getItem('vimc_admin_auth') === 'true';
   let editingId = null;
   
@@ -444,6 +454,9 @@ import { articles } from '../data/articles';
       if (isYoutube) {
         contentPathInput.placeholder = 'https://www.youtube.com/watch?v=VIDEO_ID';
         contentPathInput.parentElement.querySelector('p').textContent = 'Nhập URL video từ YouTube (hỗ trợ cả link ngắn youtu.be)';
+      } else if (contentType === 'video') {
+        contentPathInput.placeholder = '/articles/ten-file.mp4';
+        contentPathInput.parentElement.querySelector('p').textContent = 'File video (.mp4, .webm) đặt tại public/articles/';
       } else if (contentType === 'pdf') {
         contentPathInput.placeholder = '/articles/ten-file.pdf';
         contentPathInput.parentElement.querySelector('p').textContent = 'File PDF đặt tại public/articles/';
@@ -520,7 +533,7 @@ import { articles } from '../data/articles';
         </td>
         <td class="px-4 py-4">
           <div class="flex items-center gap-3">
-            <img src="${article.image.startsWith('http') ? article.image : '/' + article.image}" 
+            <img src="${normalizePath(article.image)}" 
               alt="" class="w-12 h-12 rounded-lg object-cover bg-white/10" />
             <div>
               <div class="text-white font-medium line-clamp-1">${article.title}</div>
@@ -561,6 +574,7 @@ import { articles } from '../data/articles';
       html: 'bg-purple-500/20 text-purple-400',
       text: 'bg-gray-500/20 text-gray-400',
       audio: 'bg-green-500/20 text-green-400',
+      video: 'bg-blue-500/20 text-blue-400',
       youtube: 'bg-red-500/20 text-red-400'
     };
     return badges[type] || badges.html;
@@ -572,6 +586,7 @@ import { articles } from '../data/articles';
       html: '📄',
       text: '📝',
       audio: '🎵',
+      video: '🎬',
       youtube: '▶️'
     };
     return icons[type] || '📄';
@@ -594,6 +609,7 @@ import { articles } from '../data/articles';
     saveArticles();
     renderArticles();
     updateStats();
+    showExportReminder();
   }
   
   // Edit Article
@@ -612,7 +628,12 @@ import { articles } from '../data/articles';
       saveArticles();
       renderArticles();
       updateStats();
+      showExportReminder();
     }
+  }
+  
+  function showExportReminder() {
+    showNotification('💡 Nhớ click "Export Code" để lưu thay đổi vào file!', 'info');
   }
   
   // Modal Functions
@@ -696,6 +717,7 @@ import { articles } from '../data/articles';
     closeModal();
     renderArticles();
     updateStats();
+    showExportReminder();
   }
   
   function generateId(title) {
@@ -709,9 +731,29 @@ import { articles } from '../data/articles';
       .substring(0, 50);
   }
   
-  // Save to localStorage
-  function saveArticles() {
-    localStorage.setItem('vimc_articles', JSON.stringify(articles));
+  // Save to API (fallback to manual export)
+  async function saveArticles() {
+    // Since we don't have SSR enabled, we'll show export modal instead
+    // User needs to manually copy the generated code to articles.ts
+    console.log('Articles updated in memory. Use Export Code to save to file.');
+  }
+  
+  function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    const bgColor = type === 'success' ? 'bg-green-500' : 
+                     type === 'error' ? 'bg-red-500' : 
+                     'bg-blue-500';
+    notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${bgColor} text-white font-medium`;
+    notification.textContent = message;
+    notification.style.animation = 'fadeIn 0.3s ease-in-out';
+    document.body.appendChild(notification);
+    
+    // Remove after 4 seconds
+    setTimeout(() => {
+      notification.style.animation = 'fadeOut 0.3s ease-in-out';
+      setTimeout(() => notification.remove(), 300);
+    }, 4000);
   }
   
   // Export Functions

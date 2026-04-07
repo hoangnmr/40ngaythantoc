@@ -17,6 +17,21 @@ const { article } = Astro.props;
 if (!article) {
   return Astro.redirect('/404');
 }
+
+// Get base URL for asset paths
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Helper function to add base URL to paths
+function withBase(path: string): string {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  if (path.startsWith('/')) return `${baseUrl}${path}`;
+  return `${baseUrl}/${path}`;
+}
+
+// Process paths with base URL
+const imageSrc = withBase(article.image);
+const contentPath = withBase(article.contentPath);
 ---
 
 <BaseLayout title={`${article.title} - VIMC Báo Tường`}>
@@ -32,7 +47,7 @@ if (!article) {
       <header class="mb-8">
         <div class="relative rounded-2xl overflow-hidden shadow-2xl mb-6">
           <img 
-            src={article.image}
+            src={imageSrc}
             alt={article.title}
             class="w-full h-64 md:h-96 object-cover"
             style="view-transition-name: flyer-image-{article.id};"
@@ -74,13 +89,13 @@ if (!article) {
       <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden">
         {article.contentType === 'pdf' ? (
           <!-- PDF Viewer -->
-          <PDFViewer pdfUrl={article.contentPath} title={article.title} />
+          <PDFViewer pdfUrl={contentPath} title={article.title} />
         ) : (
           <!-- HTML Content (iframe) -->
           <div class="html-content-container">
             <iframe 
               id="html-iframe"
-              src={article.contentPath}
+              src={contentPath}
               class="w-full border-0 bg-white dark:bg-gray-900 rounded-lg"
               style="min-height: 600px; height: calc(100vh - 400px);"
               title={article.title}
