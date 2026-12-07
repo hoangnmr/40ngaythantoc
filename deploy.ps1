@@ -10,6 +10,9 @@ param(
     [switch]$SkipDeploy
 )
 
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $ScriptDir
+
 # Configuration
 $SERVER_USER = "root"                          # SSH username
 $SERVER_HOST = "103.72.98.102"                 # Server IP or domain
@@ -33,9 +36,7 @@ Write-Host ""
 if (-not $SkipBuild) {
     Write-Info "Building project for production..."
     
-    # Set environment for production build
-    $env:BUILD_FOR_PROD = "true"
-    npm run build
+    npm run build:prod
     
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Build failed! Aborting deployment."
@@ -91,7 +92,7 @@ if (-not $SkipDeploy) {
     
     # Option 2: Using scp
     Write-Info "Uploading files to $SERVER_HOST..."
-    scp -P $SERVER_PORT -r "$BUILD_DIR/*" "${SERVER_USER}@${SERVER_HOST}:${SERVER_PATH}/"
+    scp -P $SERVER_PORT -r (Join-Path $BUILD_DIR "*") "${SERVER_USER}@${SERVER_HOST}:${SERVER_PATH}/"
     
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Deployment failed!"

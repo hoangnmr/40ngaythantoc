@@ -5,6 +5,11 @@
 # Auto push to GitHub and deploy to server
 # ============================================
 
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
 # Configuration
 SERVER_USER="root"                          # SSH username
 SERVER_HOST="103.72.98.102"                 # Server IP or domain
@@ -74,7 +79,7 @@ echo ""
 if [ "$SKIP_BUILD" = false ]; then
     echo -e "${CYAN}📌 Building project for production...${NC}"
     
-    BUILD_FOR_PROD=true npm run build
+    npm run build:prod
     
     if [ $? -ne 0 ]; then
         echo -e "${RED}❌ Build failed! Aborting deployment.${NC}"
